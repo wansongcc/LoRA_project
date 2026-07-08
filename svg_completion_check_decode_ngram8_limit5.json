@@ -1,0 +1,87 @@
+{
+  "dataset": "logo-detailed-prompt/valid.jsonl",
+  "num_examples": 5,
+  "complete_svg_count": 0,
+  "incomplete_svg_count": 5,
+  "settings": {
+    "jsonl": "logo-detailed-prompt/valid.jsonl",
+    "model": "gemma-3-270m",
+    "adapter": "adapter",
+    "output_json": "svg_completion_check_decode_ngram8_limit5.json",
+    "limit": 5,
+    "max_new_tokens": 2048,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "repetition_penalty": 1.25,
+    "no_repeat_ngram_size": 8,
+    "dtype": "float32",
+    "prompt_format": "swift"
+  },
+  "examples": [
+    {
+      "index": 0,
+      "complete_svg": false,
+      "reason": "xml_parse_error:mismatched tag: line 1, column 210",
+      "score": 0.07,
+      "validity": 0.28,
+      "geometry": 0.0,
+      "visual": 0.0,
+      "prompt": 0.0,
+      "degeneration": 0.0,
+      "output_chars": 974,
+      "output": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 228 228\"><rect x=\"-9999\" y=\"-9999\" width=\"19998\" height=\"19998\" fill=\"#FBF7EEC\"/><defs><linearGradient id='creamGrad' x1='0%' y1='0%' x2='0%/*' y2='100%'/></linearGradient><clipPath id=\"badgeClip\"><path d=\"M128 16 C128 19 150 21 150 30 L128 16 Z\"/></p><g stroke=\"#FFFFFF\" stroke-width=\"3\"/><g stroke-linecap=\"round\" stroke-linejoin=\"{miter=\"round\" order=\"inner\" filter=\"url(#badgeClip)\"/><path d=\"M128 l12 c-12 -12 -12 -10 -10 -10 -20 z\" fill=\"#FFFEEB\"/><path d=\"M128 c-12 -12 12 -12 -14 -10 -10 -30 z\" fill=\"none\" opacity=\"0.5\"/><path d=\"M120 c-12 -12-12 -12 -20 -10 -10 30 z\" fill=\"none\"/><path d=\"M124 c-12 -121 -12 -12 -21 -10 -10 20 z\" fill=\"none\" transform=\"rotate(-1)\"><path d=\"M124 l-12 c-12 --12 -12 --10 -10 -22 l-12 c-10 --12 --12 12 -10 -12 -22 l-12  c-10 --12 12 12 10 -10 -21 l-12  z\" fill=\"url(#badgeClip)\"/><g stroke=\"#FFCDE3\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke=\"dasharray(12)\"/>"
+    },
+    {
+      "index": 1,
+      "complete_svg": false,
+      "reason": "xml_parse_error:junk after document element: line 1, column 122",
+      "score": 0.07,
+      "validity": 0.28,
+      "geometry": 0.0,
+      "visual": 0.0,
+      "prompt": 0.0,
+      "degeneration": 0.0,
+      "output_chars": 390,
+      "output": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox='0 0 256 l 128 l16 c0,-16 -16 0 -16 -16 -16 -0 -16 -16 0' fill=\"#FFFFFF\"/><defs><radialGradient id='sunGrad' cx='low' cy='high'><stop offset=-1 stop-color='#CFFEFC'>#fbfcff</stop></radialGradient><linearGradient id='houseGrad' x1='0' y1='0' x2='1' y2='1'><stop offset=1 stop-color=#DEDCDB'><wh-opacity=0.85><br/><br/><br/><br/><br/><br/><br/>"
+    },
+    {
+      "index": 2,
+      "complete_svg": false,
+      "reason": "xml_parse_error:mismatched tag: line 1, column 222",
+      "score": 0.07,
+      "validity": 0.28,
+      "geometry": 0.0,
+      "visual": 0.0,
+      "prompt": 0.0,
+      "degeneration": 0.0,
+      "output_chars": 845,
+      "output": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 228 228\"><rect x=\"-9999\" y=\"-9999\" width=\"19998\" height=\"19998\" fill=\"#FBF7EEC\"/><defs><linearGradient id='bottleGrad' x1='0%' y1='0%' x2='0%/*' w1='none%' h1='none'/></linearGradient><clipPath id='neckClip'><circle cx='128' cy='128' r='100' fill='#FFFFCB' opacity=0.8\"/><path d='M128 176 C128 160 128 150 128 132 C128 128 128 -128 128 Z' stroke='#FFDDBA' stroke-width='2.'/><path d='M128 l128 c-128 128 l-128 0,-128 z' stroke='#CFFEAEG' stroke-width='2.' stroke-linecap='round' fill='url(#bottleshave)'/><path d='M120 176 L120 176 Q120 176 120 176 Z' stroke='#FFFFFF' stroke-width='2.' fill='none' stroke-linecap='round' opacity='0.85'/><path d='M122 176 L122 176 Q122 176 122 176 Z' stroke='/RHSZQW' stroke-width='2.' opacity='0.85' fill='none' stroke-linecap=\"round' stroke-linejoin</code>"
+    },
+    {
+      "index": 3,
+      "complete_svg": false,
+      "reason": "xml_parse_error:not well-formed (invalid token): line 1, column 255",
+      "score": 0.07,
+      "validity": 0.28,
+      "geometry": 0.0,
+      "visual": 0.0,
+      "prompt": 0.0,
+      "degeneration": 0.0,
+      "output_chars": 1396,
+      "output": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 228 228\"><rect x=\"-9999\" y=\"-9999\" width=\"19998\" height=\"19998\" fill=\"#FFFFFF\"/><defs><linearGradient id='cupGradial' x1='0%' y1='0%' x2='0%/*' wMaxL='10%' hMinL='10%'/><filter id='coralFilter'><useRef 'coral' filter='none'><select class='coralCoral' data-color='#FFEFCB'/></useRef><filter id='leafClip' clip-path='/media:' /uploads/default_logo/LeafLogo.gif?' transform='rotate(-12 12')><clipPath id='leafClip'><path d='M -12 12 L -12 12 L 12 12 Z' stroke='#FFFBFE' stroke-width='2.' opacity='0.55'/><path d='M -12 -12 L -12 0 L -12 0 L 0 12 Z' stroke='#FFAEFDE' stroke-width='2.' stroke-linecap='round' opacity='0.85'/><path d='M 0 12 Q 0 12 12 0 L 12 12 Q 12 12 12 2 L 12 2 L 2 12 Z' stroke='url(#leafClip)' stroke-width='3' stroke-linejoin='round'/><path d='M 12 2 L 0 12 L 0 12 Z M 0 12 L 12 -2 L 0 12' stroke='#CCFDCE' stroke-width='2' stroke-linecap='round' opacity=0.85/><path d='M 0 -12 L 0 -12 L 12 0 L 0 -12' stroke='#DDCDDF' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round' opacity=0.65/><path d='M 10 12 L 10 12 L -10 12 Z' stroke='rgb(128, 128, 126)' stroke-width='3' fill='none' stroke-linejoin='round' stroke-linecap='square'><path d='M 10 -12 L 10 -12 L -10 0 L 0 10 Z' stroke='#CFBCFB' stroke-width='2' opacity='0.85'><path d='M 12 -12 L 12 -12 L -6 0 L 0 16 Z' stroke='#CCCFEQ' stroke-width='2' />"
+    },
+    {
+      "index": 4,
+      "complete_svg": false,
+      "reason": "xml_parse_error:mismatched tag: line 1, column 222",
+      "score": 0.07,
+      "validity": 0.28,
+      "geometry": 0.0,
+      "visual": 0.0,
+      "prompt": 0.0,
+      "degeneration": 0.0,
+      "output_chars": 1574,
+      "output": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 228 228\"><rect x=\"-9999\" y=\"-9999\" width=\"19998\" height=\"19998\" fill=\"#FBF7EEC\"/><defs><linearGradient id='orangeGrad' x1='0%' y1='0%' x2='0%/*' w1='none%' h1='none'/></linearGradient><clipPath id=\"dropClip\"><path d=\"M128 16 C128 19 150 20 170 20 Z\"/></p><circle cx='128' cy='128' r='104' fill='#FFFFFF'><circle cx='128' by='104' cy='128' stroke='#FFCDEB' stroke-width='1.5' opacity='0.55'/><circle cx='128'<br/>y='128' rx='10' ry='10' transform='rotate(-128,'x','128')/><circle cx='128' y='128' rx='9' ry='10' transform=\"translate(128,128)\"><path d='L128 L128 16 L128 16' fill='#FFFCDD' stroke='#FFAEFDB' stroke-width='1.4'/></circle><g><path d='M128 16 L200 16 L200 -16 L200 0Z' fill='#FFEFCG' stroke='#AABBFE' stroke-width='1.2'/><path d='M120 16 L120 16 M120 16 L208 16 L208 -16 L208 0Z' fill='#FFFFFB' stroke='#CCFDCE' stroke-width='1.6'/><path d='M100 16 L100 16 M100 16 L210 16 L215 16 L215 -16 L215 0Z' fill='#DDEDDF' stroke='#CFDAFA' stroke-width='1.3'/><path d='M110 16 L110 16 M110 16 L90 16 L90 -16 L90 0Z' fill='#DDDADQ' stroke='#CCCDEF' stroke-width='1.7'/><path d='M150 16 L150 16 M150 16 L90 L150 16 L80 16 L80 -16 L80 0Z' fill='#FCCDCV' stroke='#FAFBDBC' stroke-width='1.8'/><path d='M140 16 L140 16 M140 16 L90 Q140 16 L80 Q140 15 L80 -16 Q80 0Z' fill='url(#dropClip)' stroke='#EFFCBBE' stroke-width='1.1'/><path d='M130 16 L130 16 M130 16 L90 M130 16 l' fill='none' stroke='#CCDACK' stroke-width='1.9'/><path d='M160 16 L160 16 M160 16 L90 Z' fill='none' stroke='#FEDEEW' stroke-width='1.0'/></g></svg>"
+    }
+  ]
+}

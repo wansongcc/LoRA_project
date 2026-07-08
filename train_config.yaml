@@ -1,0 +1,58 @@
+# ms-swift SFT configuration for PartB SVG logo LoRA fine-tuning.
+# Run with: swift sft train_config.yaml
+# The dataset is already in ms-swift messages format; assistant tokens are the SVG targets.
+
+model: ./gemma-3-270m
+check_model: false
+
+tuner_type: lora
+target_modules: all-linear
+lora_rank: 8
+lora_alpha: 32
+lora_dropout: 0.05
+
+# Gemma3-270M in this repository is a base text model. The default template avoids
+# adding an instruction template the base model was not trained on.
+template: default
+loss_scale: default
+
+dataset: ./logo-detailed-prompt/train_2048_notrunc.jsonl
+val_dataset: ./logo-detailed-prompt/valid.jsonl
+split_dataset_ratio: 0.0
+
+num_train_epochs: 4
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 0.00005
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+max_length: 2048
+truncation_strategy: left
+
+# Keep validation frequent on this tiny dataset and retain only a few checkpoints.
+eval_steps: 20
+save_steps: 20
+save_total_limit: 3
+logging_steps: 2
+load_best_model_at_end: true
+metric_for_best_model: eval_loss
+greater_is_better: false
+
+# Use float32 on Tesla T4: fp16 produced NaN loss with this Gemma3 checkpoint.
+torch_dtype: float32
+gradient_checkpointing: true
+packing: false
+
+output_dir: ./swift_output/gemma3_270m_svg_lora
+dataset_num_proc: 1
+dataloader_num_workers: 0
+report_to: none
+seed: 42
+
+# Suggested decode after training:
+# python eval_self.py --model gemma-3-270m --adapter adapter --temperature 0 --top-p 1.0 --repetition-penalty 1.15 --max-new-tokens 2048 --prompt-format swift
+
+# Generation-time defaults for eval_self.py / manual inference.
+# Use a longer cap so generated SVG has room to close.
+# repetition_penalty is applied by eval_self.py, not ms-swift SFT.

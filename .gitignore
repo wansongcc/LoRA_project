@@ -1,0 +1,44 @@
+# Python / caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local environments
+.venv/
+venv/
+.env
+.env.*
+
+# Large local model and third-party source checkout
+gemma-3-270m/
+ms-swift/
+
+# Training outputs and checkpoints
+swift_output/
+swift_output_*/
+checkpoint-*/
+runs/
+*.log
+
+# Local tools downloaded for report compilation
+tools/
+
+# OS/editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Keep generated report artifacts intentionally tracked under latex_report/.
+!latex_report/partb_svg_lora_report.pdf
+!latex_report/partb_svg_lora_report.tex
+!latex_report/fresh_complete_example.svg
+!latex_report/fresh_failure_example.svg.txt
+!latex_report/svg_examples.html
+
+# LaTeX intermediates
+latex_report/*.aux
+latex_report/*.out
+latex_report/*.xdv

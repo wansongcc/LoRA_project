@@ -1,0 +1,127 @@
+{
+  "source": "results.json existing finetuned outputs",
+  "num_examples": 17,
+  "complete_svg_count": 0,
+  "incomplete_svg_count": 17,
+  "examples": [
+    {
+      "index": 0,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 610",
+      "score": 0.07,
+      "output_chars": 871
+    },
+    {
+      "index": 1,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 963",
+      "score": 0.07,
+      "output_chars": 1005
+    },
+    {
+      "index": 2,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 890",
+      "score": 0.07,
+      "output_chars": 927
+    },
+    {
+      "index": 3,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 960",
+      "score": 0.07,
+      "output_chars": 971
+    },
+    {
+      "index": 4,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 782",
+      "score": 0.07,
+      "output_chars": 833
+    },
+    {
+      "index": 5,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 1165",
+      "score": 0.07,
+      "output_chars": 1198
+    },
+    {
+      "index": 6,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 1155",
+      "score": 0.07,
+      "output_chars": 1174
+    },
+    {
+      "index": 7,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 1149",
+      "score": 0.07,
+      "output_chars": 1183
+    },
+    {
+      "index": 8,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 876",
+      "score": 0.07,
+      "output_chars": 925
+    },
+    {
+      "index": 9,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 790",
+      "score": 0.07,
+      "output_chars": 845
+    },
+    {
+      "index": 10,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 899",
+      "score": 0.07,
+      "output_chars": 913
+    },
+    {
+      "index": 11,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 947",
+      "score": 0.07,
+      "output_chars": 993
+    },
+    {
+      "index": 12,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 1111",
+      "score": 0.07,
+      "output_chars": 1133
+    },
+    {
+      "index": 13,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 879",
+      "score": 0.07,
+      "output_chars": 896
+    },
+    {
+      "index": 14,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 1184",
+      "score": 0.07,
+      "output_chars": 1222
+    },
+    {
+      "index": 15,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 743",
+      "score": 0.07,
+      "output_chars": 807
+    },
+    {
+      "index": 16,
+      "complete_svg": false,
+      "reason": "xml_parse_error:unclosed token: line 1, column 1229",
+      "score": 0.07,
+      "output_chars": 1263
+    }
+  ]
+}

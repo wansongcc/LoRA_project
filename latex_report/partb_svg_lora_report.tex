@@ -1,0 +1,210 @@
+
+\documentclass[UTF8,zihao=-4]{ctexart}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyvrb}
+\usepackage{fvextra}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlist{itemsep=2pt,topsep=4pt}
+\DefineVerbatimEnvironment{Code}{Verbatim}{fontsize=\scriptsize,breaklines,breakanywhere,frame=single,rulecolor=\color{gray}}
+\title{Gemma3-270M SVG Logo LoRA 微调实验报告}
+\author{PartB SVG Logo Reward + LoRA Fine-tuning}
+\date{2026年7月8日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本实验围绕课程作业 PartB，目标是让小型基座模型 Gemma3-270M 在给定详细 logo prompt 后输出更稳定、可解析、非退化且部分符合 prompt 的 SVG logo。工作包括：设计程序化 reward 函数；使用 ms-swift 进行 LoRA SFT；在验证集上对比 base model 与微调后 adapter；分析 reward 各子项的提升和失败原因。实验结论是：微调后模型从完全不能稳定输出 SVG，提升到平均 reward 0.193670，并在 17 条验证 prompt 中生成 3 条完整可解析 SVG。但模型仍有明显 XML 结构错误和重复输出问题，说明 270M 小模型对长 SVG 序列的闭合和局部语法一致性仍然不足。
+\end{abstract}
+
+\section{问题描述}
+任务数据来自 \texttt{logo-detailed-prompt}，样本格式为“详细 logo prompt 到 SVG logo”。训练目标不是生成审美上最优的 logo，而是让 Gemma3-270M 相比自身 base model 在程序化 SVG 质量指标上获得可测量、可解释的提升。
+
+本任务的主要难点有三点。第一，SVG 是 XML 结构化文本，模型不仅要输出图形元素，还必须正确闭合标签和属性。第二，logo prompt 很长，目标 SVG 也较长，早期训练若上下文窗口太短，会导致模型学习到被截断的 SVG 尾部。第三，小模型容量有限，对颜色、形状和风格语义的对齐能力弱，容易退化为重复 path、错误属性或固定模板。
+
+\section{Reward 函数设计}
+本实验实现的 \texttt{reward.py} 是一个分层程序化评分器，总分范围为 $[0,1]$：
+\[
+R = 0.25R_{validity} + 0.20R_{geometry} + 0.20R_{visual} + 0.20R_{prompt} + 0.15R_{degeneration}
+\]
+该 reward 不直接评价美学质量，而是作为小模型训练和验证阶段的代理指标。
+
+\subsection{SVG 合法性}
+合法性分数检查输出中是否包含 \texttt{<svg>...</svg>} 片段、是否可被 XML parser 解析、根节点是否为 SVG、是否包含 \texttt{viewBox} 或尺寸属性、是否存在图形元素，以及是否包含 \texttt{script}、\texttt{foreignObject}、\texttt{image}、外链或其他危险标签。非 SVG 输出和半截 SVG 会获得很低分。
+
+\subsection{几何结构}
+几何分数检查 \texttt{viewBox} 数值、宽高比例、坐标范围、图形覆盖区域、path 闭合命令等。该部分使用启发式解析，不实现完整 SVG path renderer，但足以发现极端坐标、空画布、明显越界和不闭合填充 path。
+
+\subsection{视觉结构}
+视觉结构分数鼓励适中的元素数量、适中的颜色数量、可见 fill/stroke、少量结构多样性，并惩罚不可见元素、单元素模板、过多重复元素和过度复杂输出。该项避免简单奖励“元素越多越好”。
+
+\subsection{Prompt 对齐}
+Prompt 对齐分数通过关键词规则检查颜色、形状和风格。例如 prompt 中出现 red、blue、green 等颜色词时，SVG 的 fill/stroke/style 中应有相近颜色；出现 circle、square、triangle、leaf、wave、flame 等形状词时，SVG 中应有相应 primitive 或 path 曲线结构；出现 minimalist、geometric、flat、colorful、tech 等风格词时，检查元素数量、颜色数量、filter/gradient 使用和几何元素比例。该部分是弱语义指标，因此权重控制在 0.20。
+
+\subsection{反退化}
+反退化分数惩罚过短、过长、重复元素、单个 circle/rect、不可见图形、SVG 外自然语言、大量 base64、外链、NaN/inf 和极端数字。该项用于避免模型通过固定模板刷高合法性分数。
+
+\section{Adapter 与训练设计}
+训练使用 ms-swift 对 Gemma3-270M 做 LoRA SFT。核心设置如下：
+
+\begin{longtable}{@{}p{0.35\linewidth}p{0.55\linewidth}@{}}
+\toprule
+配置项 & 取值 \\
+\midrule
+基座模型 & \texttt{./gemma-3-270m} \\
+数据集 & \texttt{logo-detailed-prompt/train\_2048\_notrunc.jsonl} \\
+验证集 & \texttt{logo-detailed-prompt/valid.jsonl} \\
+LoRA rank / alpha / dropout & 8 / 32 / 0.05 \\
+Target modules & \texttt{all-linear} \\
+训练轮数 & 4 epochs \\
+Batch size & per-device batch size 1, gradient accumulation 8 \\
+学习率 & $5\times 10^{-5}$, cosine scheduler, warmup ratio 0.05 \\
+最大长度 & 2048 \\
+截断策略 & left truncation \\
+精度 & float32 \\
+验证与保存 & eval/save every 20 steps, load best model at end \\
+\bottomrule
+\end{longtable}
+
+早期实验中，\texttt{max\_length=1536} 会截断一部分 SVG 目标，导致模型在推理时倾向输出半截 SVG 或重复片段。因此后续改为 2048 上下文，并构造 \texttt{train\_2048\_notrunc.jsonl}，只保留在 swift prompt 模板下完整长度不超过 2048 的训练样本。当前提交的 \texttt{adapter/} 来自 fresh 2048 训练的最佳 checkpoint：\texttt{swift\_output\_fresh2048/v0-20260707-055524/checkpoint-104}。
+
+\section{Baseline 与微调模型结果}
+验证集共有 17 条 prompt。Base model 在此前固定解码设置下没有生成可评分 SVG，所有 reward 子项平均值为 0。fresh 2048 LoRA adapter 的结果如下。
+
+\begin{table}[h]
+\centering
+\caption{Base model 与微调模型在 reward 各子项上的平均分}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+评分项 & Base & Fine-tuned & Delta \\
+\midrule
+总分 & 0.000000 & 0.193670 & 0.193670 \\
+SVG 合法性 & 0.000000 & 0.407059 & 0.407059 \\
+几何结构 & 0.000000 & 0.160331 & 0.160331 \\
+视觉结构 & 0.000000 & 0.167647 & 0.167647 \\
+Prompt 对齐 & 0.000000 & 0.078606 & 0.078606 \\
+反退化 & 0.000000 & 0.070588 & 0.070588 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{不同 adapter 训练策略的完整 SVG 与 reward 对比}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+模型 / Adapter & 完整 SVG & Total & Validity & Geometry & Visual & Prompt & Degeneration \\
+\midrule
+旧 adapter 继续训练 & 1/17 & 0.104879 & 0.322353 & 0.049099 & 0.037941 & 0.008824 & 0.034118 \\
+Fresh 2048 adapter & 3/17 & 0.193670 & 0.407059 & 0.160331 & 0.167647 & 0.078606 & 0.070588 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{结果分析}
+从总分看，微调后模型相对 base 有正向提升，总分从 0.000000 提升到 0.193670。提升最大的子项是 SVG 合法性，从 0.000000 到 0.407059，说明 LoRA 至少学会了在多数情况下开始输出 SVG 片段，并包含一定结构化标签。几何和视觉结构也有提升，分别达到 0.160331 和 0.167647，这主要来自少数完整 SVG 样本中出现了 viewBox、circle、path、颜色和可见图形元素。
+
+Prompt 对齐分数只有 0.078606，说明模型虽然能模仿 SVG 表面形式，但仍难以稳定根据详细描述选择正确图形元素和颜色。反退化分数为 0.070588，也偏低，原因是多数失败样本仍有重复元素、非法属性、错误标签闭合或过长输出。
+
+完整 SVG 数量是更严格的结构指标。旧 adapter 继续训练版本只有 1/17 条完整 SVG；fresh 2048 adapter 提升到 3/17。虽然 fresh 版本的 teacher-forcing eval loss 高于旧续训版本，但程序化 reward 更好，说明较低 loss 不一定对应更好的生成结构。旧 adapter 受早期截断训练影响，容易进入重复和坏 XML 模式；fresh 2048 训练减少了这种历史污染。
+
+\section{同一 Prompt 的输出示例}
+下面展示 fresh adapter 中一个完整 SVG 样例。对应 prompt 摘要如下：
+
+\begin{quote}
+A soft rounded-square badge in warm cream sits behind everything as the base shape, giving a friendly frame like a piece of paper; a thick wobbly crayon-style circle outline in coral traces just inside the badge edge, drawn slightly irregular as if hand-drawn by a child; behind the main icon, a small cluster of five short crayon-stroke rays in yellow and teal radiate from the top-left corner suggesting a sun and creative spark; centered in the badge, a stylized paintbrush tilted diagonally with a chunky wooden handle in mustard yellow and a soft teal ferrule; from the brush tip flows a bouncy ribbon-like swirl of paint in coral, teal, and yellow that curls into a small circular blob at the bottom right, like a dollop of paint pooling; a tiny five-point sparkle in white sits near the top right of the swirl to add whimsy and shine; the whol...
+\end{quote}
+
+Base model 在此前评估中未生成可解析 SVG，因此该样例 base 得分为 0。Fine-tuned 输出的分数如下：总分 0.751016，合法性 1.000000，几何 0.897937，视觉 0.950000，Prompt 对齐 0.357143，反退化 0.400000。
+
+\subsection{Fine-tuned 完整 SVG 输出}
+\begin{Code}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<rect x="-9999" y="-9999" width="19998" height="19998" fill="#F7E3C1"/>
+<defs>
+<linearGradient id='sunGrad' x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#DCDBFC"/>
+</linearGradient>
+</defs>
+<circle cx="128" cy="128" r="108" fill="url(#sunGrad)"/>
+<circle cx="128" cy="128" r="108" fill="none" stroke="#FFDDDC" stroke-width="3"/>
+<circle cx="128" cy="128" r="108" fill="none" stroke="#FFDDDC" stroke-width="3"/>
+<circle cx="128" cy="128" r="108" fill="none" stroke="#FFDDDC" stroke-width="3"/>
+<circle cx="128" cy="128" r="108" fill="none" stroke="#FFDDDC" stroke-width="3"/>
+<circle cx="128" cy="128" r="108" fill="none" stroke="#FFDDDC" stroke-width="3"/>
+<circle cx="128" cy="128" r="108" fill="none" stroke="#FFDDDC" stroke-width="3"/>
+<circle cx="128" cy="128" r="108" fill="none" stroke="#FFDDDC" stroke-width="3"/>
+<circle cx="128" cy="128" r="108" fill="none" stroke="#FFDDDC" stroke-width="3"/>
+<circle cx="128" cy="128" r="108" fill="none" stroke="#FFDDDC" stroke-width="3"/>
+<circle cx="128" cy="128" r="108" fill="none" stroke="#FFDDDC" stroke-width="3"/>
+</svg>
+\end{Code}
+
+该 SVG 已保存为 \texttt{latex\_report/fresh\_complete\_example.svg}。同时生成了 \texttt{latex\_report/svg\_examples.html}，可在浏览器中直接查看 SVG 渲染效果。由于当前 LaTeX 编译环境通常不允许 shell-escape 调用外部 SVG 转换工具，PDF 中以代码形式展示 SVG，实际渲染通过 HTML 文件提供。
+
+\subsection{Fine-tuned 失败输出示例}
+以下是一个失败样本，reward 为 0.070000，错误原因是 \texttt{xml\_parse\_error:mismatched tag: line 1, column 1262}。可以看到模型已经输出 SVG 开头，但 XML 标签或属性结构不一致。
+
+\begin{Code}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+<radialGradient id="sunGrad" cx="128%" cy="128%" r="100%">
+<stop offset="0%" stop-color="#CFFBFC"/>
+<stop offset="128%" stop-color="#DCDDDB"/>
+</radialGradient>
+</defs>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+<circle cx="128" cy="128" r="100" fill="url(#sunGrad)"/>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+</g>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+</g>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+</g>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+</g>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+</g>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+</g>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+</g>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+</g>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+</g>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+</g>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+</g>
+<circle cx="128" cy="128" r="100" fill="none" stroke="#CFFBFC" stroke-width="3"/>
+</g>
+<
+\end{Code}
+
+\section{局限性}
+本实验仍有明显限制。第一，reward 不能真正评价 logo 的审美质量，只能检查 SVG 语法、可见结构和弱语义对齐。第二，prompt alignment 依赖关键词规则，无法理解复杂设计意图。第三，SVG path 的几何检查是近似启发式，并非完整渲染级判断。第四，Gemma3-270M 容量较小，对长 XML 序列的闭合、属性一致性和局部重复控制不足。第五，私有测试集和 Sonnet 视觉评审可能与本程序化 reward 不完全一致。
+
+\section{结论}
+本次工作完成了稳定的程序化 reward、ms-swift LoRA 训练配置、adapter 训练、自评结果和报告生成。微调后模型相比 base model 在所有 reward 子项上均有提升，尤其是 SVG 合法性和可见结构。但完整 SVG 生成率仍然较低，说明后续若要继续提高，优先方向不是简单增加 epoch，而是改进数据格式、缩短目标 SVG、加入 XML 结构约束解码，或使用更大容量模型。
+
+\end{document}
